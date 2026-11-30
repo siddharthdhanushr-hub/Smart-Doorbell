@@ -48,6 +48,17 @@ def _read_csv_rows(rel_path: str) -> List[Dict[str, Any]]:
 def create_app() -> Flask:
     app = Flask(__name__)
 
+    @app.get("/")
+    def index():
+        return jsonify({
+            "status": "ok",
+            "message": "Smart Doorbell Backend API is running.",
+            "frontend_dashboard": "http://localhost:5173 (Port 5173)",
+            "api_health": "/api/health",
+            "team": 1,
+            "team_name": "Paradise",
+        })
+
     @app.get("/api/health")
     def health():
         return jsonify({
