@@ -54,14 +54,12 @@ export function LogMelPage({
 
   return (
     <div className="space-y-6">
-      {/* Extraction Config KPIs */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
           title="Feature Matrix Shape"
           value={`${cfg.output_shape_per_clip[0]} × ${cfg.output_shape_per_clip[1]}`}
           unit={cfg.output_dtype}
           subtitle={`${cfg.frames_per_1s_clip} frames/s × ${cfg.mels} HTK mel bands`}
-          origin="recorded"
           accent="cyan"
         />
         <KpiCard
@@ -69,7 +67,6 @@ export function LogMelPage({
           value={`${cfg.win_samples} / ${cfg.hop_samples}`}
           unit="samples"
           subtitle={`${cfg.win_ms} ms Hann window · ${cfg.hop_ms} ms hop · nfft=${cfg.nfft}`}
-          origin="recorded"
           accent="cyan"
         />
         <KpiCard
@@ -77,7 +74,6 @@ export function LogMelPage({
           value={`${cfg.fmin_hz}–${cfg.fmax_hz}`}
           unit="Hz"
           subtitle={`${cfg.mel_scale} · ${cfg.log_conversion}`}
-          origin="recorded"
           accent="emerald"
         />
         <KpiCard
@@ -100,19 +96,18 @@ export function LogMelPage({
         />
       </div>
 
-      {/* Quick Clip Selector */}
       <SectionCard
         title="Log-Mel Spectrogram Inspector"
         subtitle={`Viewing Clip #${clipId} (${clipDetail?.label ?? '...'}) · ${fs.toLocaleString()} Hz · antialias=${String(antialias)}`}
         origin={clipDetail?.origin ?? 'mock'}
         headerRight={
           <div className="flex items-center gap-2">
-            <label htmlFor="logmel-clip-select" className="text-xs text-slate-400">Clip #:</label>
+            <label htmlFor="logmel-clip-select" className="text-xs text-slate-600">Clip #:</label>
             <select
               id="logmel-clip-select"
               value={clipId}
               onChange={(e) => onChangeClip(Number(e.target.value))}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 font-mono text-xs text-slate-100"
+              className="rounded-md border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs text-slate-900"
             >
               {manifest.map((r) => (
                 <option key={String(r.clip_id)} value={Number(r.clip_id)}>
@@ -124,7 +119,7 @@ export function LogMelPage({
         }
       >
         {clipLoading ? (
-          <div className="flex h-56 items-center justify-center rounded-lg border border-slate-800 bg-slate-950 text-xs text-slate-400">
+          <div className="flex h-56 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-xs text-slate-600">
             Computing log-mel spectrogram for clip #{clipId}...
           </div>
         ) : clipDetail ? (
@@ -157,23 +152,22 @@ export function LogMelPage({
           </div>
         ) : null}
 
-        {/* Extraction Specification Table */}
-        <div className="mt-5 grid gap-3 rounded-lg border border-slate-800 bg-slate-950/60 p-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-5 grid gap-3 rounded-md border border-slate-200 bg-slate-50 p-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <span className="text-slate-400">Window Function</span>
-            <p className="mt-0.5 font-mono text-slate-200">{cfg.window}</p>
+            <span className="text-slate-500">Window Function</span>
+            <p className="mt-0.5 font-mono text-slate-900">{cfg.window}</p>
           </div>
           <div>
-            <span className="text-slate-400">Spectrum</span>
-            <p className="mt-0.5 font-mono text-slate-200">{cfg.spectrum}</p>
+            <span className="text-slate-500">Spectrum</span>
+            <p className="mt-0.5 font-mono text-slate-900">{cfg.spectrum}</p>
           </div>
           <div>
-            <span className="text-slate-400">Normalisation</span>
-            <p className="mt-0.5 font-mono text-slate-200">{cfg.normalisation}</p>
+            <span className="text-slate-500">Normalisation</span>
+            <p className="mt-0.5 font-mono text-slate-900">{cfg.normalisation}</p>
           </div>
           <div>
-            <span className="text-slate-400">Secondary MFCC Test</span>
-            <p className="mt-0.5 font-mono text-slate-200">
+            <span className="text-slate-500">Secondary MFCC Test</span>
+            <p className="mt-0.5 font-mono text-slate-900">
               {cfg.secondary_test_config_25ms_10ms_mfcc13
                 ? `${cfg.secondary_test_config_25ms_10ms_mfcc13.output_shape_per_clip.join('×')} (MFCC-13)`
                 : 'N/A'}

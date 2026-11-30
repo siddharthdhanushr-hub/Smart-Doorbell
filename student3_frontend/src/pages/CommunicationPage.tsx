@@ -15,7 +15,6 @@ export function CommunicationPage({ bundle }: { bundle: DashboardBundle }) {
   const primaryRun = bundle.mission45.all_144_runs.runs[0];
   const hw = bundle.configs.hardware;
 
-  // 1. Baud throughput aggregation
   const baudStats = useMemo(() => {
     const bauds = [115200, 921600, 2000000];
     return bauds.map((baud) => {
@@ -30,7 +29,6 @@ export function CommunicationPage({ bundle }: { bundle: DashboardBundle }) {
     });
   }, [runs]);
 
-  // 2. Data type comparison (COM12 @ 921.6k vs USB)
   const dtypeStats = useMemo(() => {
     const fmts = ['f32', 'i16', 'i8'];
     return fmts.map((fmt) => {
@@ -46,7 +44,6 @@ export function CommunicationPage({ bundle }: { bundle: DashboardBundle }) {
     });
   }, [runs]);
 
-  // 3. Packet size overhead (samples_per_packet)
   const pktSizeStats = useMemo(() => {
     const sizes = [8, 64, 320, 1024];
     const comPts = sizes
@@ -68,7 +65,6 @@ export function CommunicationPage({ bundle }: { bundle: DashboardBundle }) {
     return { comPts, usbPts };
   }, [runs]);
 
-  // 4. Real-time matrix (speed=1.0)
   const rtRows = useMemo(() => {
     const configs = [
       { fs: 16000, fmt: 'f32', reqBps: 64000 },
@@ -107,21 +103,18 @@ export function CommunicationPage({ bundle }: { bundle: DashboardBundle }) {
 
   return (
     <div className="space-y-6">
-      {/* Connection & Stream Status */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
           title="ESP32 Connection Status"
           value="Offline (Recorded)"
-          subtitle="No physical board required · Showing verified COM11/COM12 logs"
-          origin="recorded"
+          subtitle="Using verified COM11/COM12 hardware logs"
           accent="amber"
         />
         <KpiCard
           title="Active Stream Profile"
           value={`${primaryRun.fs / 1000} kHz · ${primaryRun.fmt}`}
           unit={`S=${primaryRun.scale}`}
-          subtitle="Shipping configuration · 144 clips streamed at speed=1.0×"
-          origin="recorded"
+          subtitle="Shipping configuration · 144 clips at speed=1.0×"
           accent="cyan"
         />
         <KpiCard
@@ -129,7 +122,6 @@ export function CommunicationPage({ bundle }: { bundle: DashboardBundle }) {
           value={baudStats[1]?.usbBoardKbps !== null && baudStats[1]?.usbBoardKbps !== undefined ? baudStats[1].usbBoardKbps.toFixed(1) : null}
           unit="kB/s"
           subtitle={`Laptop side ~${baudStats[1]?.usbLaptopKbps !== null && baudStats[1]?.usbLaptopKbps !== undefined ? baudStats[1].usbLaptopKbps.toFixed(1) : 'N/A'} kB/s · ignores baud`}
-          origin="recorded"
           accent="emerald"
         />
         <KpiCard
@@ -137,52 +129,46 @@ export function CommunicationPage({ bundle }: { bundle: DashboardBundle }) {
           value={baudStats[2]?.comKbps !== null && baudStats[2]?.comKbps !== undefined ? baudStats[2].comKbps.toFixed(1) : null}
           unit="kB/s"
           subtitle={`921.6k baud: ${baudStats[1]?.comKbps !== null && baudStats[1]?.comKbps !== undefined ? baudStats[1].comKbps.toFixed(1) : 'N/A'} kB/s · 0 UART errors`}
-          origin="recorded"
           accent="cyan"
         />
       </div>
 
-      {/* Port comparison cards */}
       <div className="grid gap-6 md:grid-cols-2">
         <SectionCard
           title={`Native USB CDC (${hw.usb_ports.usb_native_cdc.port})`}
           subtitle={hw.usb_ports.usb_native_cdc.pnp_device_id}
-          origin="recorded"
         >
-          <ul className="space-y-1.5 text-xs text-slate-300">
-            <li>Baud behavior: <span className="text-cyan-300">{hw.usb_ports.usb_native_cdc.baud_note}</span></li>
-            <li>Board-side sustained rate: <span className="font-mono text-emerald-300">~332 kB/s</span></li>
-            <li>Max zero-loss speed (16 kHz i16): <span className="font-mono text-emerald-300">6.0× (192 kB/s)</span></li>
-            <li>Overflow threshold: <span className="font-mono text-rose-300">&ge; 8.0× (32 KB RX buffer)</span></li>
+          <ul className="space-y-1.5 text-xs text-slate-700">
+            <li>Baud behavior: <span className="font-medium text-blue-900">{hw.usb_ports.usb_native_cdc.baud_note}</span></li>
+            <li>Board-side sustained rate: <span className="font-mono font-semibold text-emerald-800">~332 kB/s</span></li>
+            <li>Max zero-loss speed (16 kHz i16): <span className="font-mono font-semibold text-emerald-800">6.0× (192 kB/s)</span></li>
+            <li>Overflow threshold: <span className="font-mono font-semibold text-rose-800">&ge; 8.0× (32 KB RX buffer)</span></li>
           </ul>
         </SectionCard>
 
         <SectionCard
           title={`WCH UART Bridge (${hw.usb_ports.com_uart_bridge.port})`}
           subtitle={hw.usb_ports.com_uart_bridge.pnp_device_id}
-          origin="recorded"
         >
-          <ul className="space-y-1.5 text-xs text-slate-300">
-            <li>Tested baud rates: <span className="font-mono text-cyan-300">115.2k / 921.6k / 2,000,000</span></li>
-            <li>Measured throughput: <span className="font-mono text-emerald-300">11.4 / 90.9 / 194.7 kB/s</span></li>
-            <li>Flow behavior: <span className="text-emerald-300">Wire-paced TX backpressure (0 dropped bytes)</span></li>
-            <li>RX buffer size: <span className="font-mono text-slate-200">{hw.usb_ports.com_uart_bridge.rx_buffer_bytes.toLocaleString()} bytes</span></li>
+          <ul className="space-y-1.5 text-xs text-slate-700">
+            <li>Tested baud rates: <span className="font-mono font-medium text-blue-900">115.2k / 921.6k / 2,000,000</span></li>
+            <li>Measured throughput: <span className="font-mono font-semibold text-emerald-800">11.4 / 90.9 / 194.7 kB/s</span></li>
+            <li>Flow behavior: <span className="font-medium text-emerald-800">Wire-paced TX backpressure (0 dropped bytes)</span></li>
+            <li>RX buffer size: <span className="font-mono text-slate-900">{hw.usb_ports.com_uart_bridge.rx_buffer_bytes.toLocaleString()} bytes</span></li>
           </ul>
         </SectionCard>
       </div>
 
-      {/* Charts Row */}
       <div className="grid gap-6 lg:grid-cols-2">
         <SectionCard
           title="Throughput vs Baud Rate"
           subtitle="COM12 scales linearly with baud; COM11 USB CDC stays flat (~332 kB/s)"
-          origin="recorded"
         >
           <BarChart
             categories={baudStats.map((b) => `${b.label} baud`)}
             series={[
-              { name: 'COM12 UART (Board)', color: '#22d3ee', values: baudStats.map((b) => b.comKbps) },
-              { name: 'COM11 USB (Board)', color: '#34d399', values: baudStats.map((b) => b.usbBoardKbps) },
+              { name: 'COM12 UART (Board)', color: '#1d4ed8', values: baudStats.map((b) => b.comKbps) },
+              { name: 'COM11 USB (Board)', color: '#0f766e', values: baudStats.map((b) => b.usbBoardKbps) },
             ]}
             yLabel="Throughput"
             yUnit="kB/s"
@@ -193,15 +179,14 @@ export function CommunicationPage({ bundle }: { bundle: DashboardBundle }) {
         <SectionCard
           title="Data-Type Effective Sample Rate"
           subtitle="COM12 @ 921,600 baud (samples/s doubles as byte width halves: f32 → i16 → i8)"
-          origin="recorded"
         >
           <BarChart
             categories={dtypeStats.map((d) => d.fmt)}
             series={[
-              { name: 'COM12 (921.6k baud)', color: '#a78bfa', values: dtypeStats.map((d) => d.comSamplesS) },
+              { name: 'COM12 (921.6k baud)', color: '#1d4ed8', values: dtypeStats.map((d) => d.comSamplesS) },
               {
                 name: 'COM11 USB',
-                color: '#34d399',
+                color: '#0f766e',
                 values: dtypeStats.map((d) => d.usbSamplesS),
               },
             ]}
@@ -212,18 +197,16 @@ export function CommunicationPage({ bundle }: { bundle: DashboardBundle }) {
         </SectionCard>
       </div>
 
-      {/* Packet Size + Real-Time Matrix */}
       <div className="grid gap-6 lg:grid-cols-2">
         <SectionCard
           title="Packet Size Overhead (COM12 @ 921.6k)"
           subtitle="Larger payloads amortize the 13-byte header + CRC-32 framing overhead"
-          origin="recorded"
         >
           <LineChart
             series={[
-              { name: 'COM12 Board Throughput', color: '#22d3ee', points: pktSizeStats.comPts },
+              { name: 'COM12 Board Throughput', color: '#1d4ed8', points: pktSizeStats.comPts },
               ...(pktSizeStats.usbPts.length
-                ? [{ name: 'COM11 USB Throughput', color: '#34d399', points: pktSizeStats.usbPts }]
+                ? [{ name: 'COM11 USB Throughput', color: '#0f766e', points: pktSizeStats.usbPts }]
                 : []),
             ]}
             xLabel="Samples per Packet"
@@ -238,12 +221,11 @@ export function CommunicationPage({ bundle }: { bundle: DashboardBundle }) {
         <SectionCard
           title="Real-Time Capability Matrix (speed = 1.0×)"
           subtitle="Pass requires send_seconds <= 1.1 s/s with 0 CRC errors and 0 sequence gaps"
-          origin="recorded"
         >
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-400">
+                <tr className="border-b border-slate-200 text-slate-600">
                   <th className="py-2 pr-3">Config</th>
                   <th className="py-2 pr-3 font-mono">Required</th>
                   <th className="py-2 pr-3">COM 115.2k</th>
@@ -255,16 +237,16 @@ export function CommunicationPage({ bundle }: { bundle: DashboardBundle }) {
                 {rtRows.map((row) => {
                   const badge = (ok: boolean | null) =>
                     ok === null ? (
-                      <span className="text-slate-500">N/A</span>
+                      <span className="text-slate-400">N/A</span>
                     ) : ok ? (
-                      <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-medium text-emerald-300">PASS</span>
+                      <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-medium text-emerald-800">PASS</span>
                     ) : (
-                      <span className="rounded bg-rose-500/15 px-2 py-0.5 font-medium text-rose-300">FAIL</span>
+                      <span className="rounded border border-rose-200 bg-rose-50 px-2 py-0.5 font-medium text-rose-800">FAIL</span>
                     );
                   return (
-                    <tr key={row.label} className="border-b border-slate-800/60">
-                      <td className="py-2.5 pr-3 font-medium text-slate-200">{row.label}</td>
-                      <td className="py-2.5 pr-3 font-mono text-slate-300">{row.reqKbps.toFixed(0)} kB/s</td>
+                    <tr key={row.label} className="border-b border-slate-100">
+                      <td className="py-2.5 pr-3 font-medium text-slate-900">{row.label}</td>
+                      <td className="py-2.5 pr-3 font-mono text-slate-700">{row.reqKbps.toFixed(0)} kB/s</td>
                       <td className="py-2.5 pr-3">{badge(row.com115)}</td>
                       <td className="py-2.5 pr-3">{badge(row.com921)}</td>
                       <td className="py-2.5">{badge(row.usb)}</td>

@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock, Cpu, Database, HardDrive, ShieldCheck, Users } from 'lucide-react';
+import { CheckCircle2, Clock, Cpu, Database, HardDrive, ShieldCheck } from 'lucide-react';
 import type { DashboardBundle, PageId } from '../types/dashboard';
 import { KpiCard } from '../components/ui/KpiCard';
 import { SectionCard } from '../components/ui/SectionCard';
@@ -18,88 +18,64 @@ export function OverviewPage({ bundle, onNavigate }: OverviewPageProps) {
   const cleanFrames = bundle.student4.validationSummary?.dataset.clean_frames ?? 7056;
   const excludedFrames = bundle.student4.validationSummary?.dataset.excluded_straddling_frames ?? 143;
   const totalCrcErr = primaryRun.board.bad_crc + primaryRun.bad_crc_back;
+  const meanSqnr = bundle.mission2.python_audio_analysis.sqnr.all_144_clips_summary['i16_S1.0']?.mean_sqnr_db;
+  const flashCrc = bundle.mission2.verify_power_cut.flash_crc_hex;
+  const mlBaseline = bundle.student4.classifierResults?.evaluations?.[1];
 
   const missions = [
     {
-      name: 'Phase 1 — Board Setup & Ports',
-      owner: 'Student 1 (Siddharth)',
+      mission: 'Mission 1',
+      title: 'Serial Communication & Throughput',
       status: 'Complete',
-      detail: 'ESP32-S3 N16R8 flashed; COM11 (USB CDC) & COM12 (UART) verified.',
+      summary: `${bundle.mission1.results.runs.length} benchmark runs across COM11 (USB CDC) and COM12 (WCH UART up to 2M baud).`,
       done: true,
     },
     {
-      name: 'Mission 1 — Serial Pipe Benchmarks',
-      owner: 'Students 1 & 2',
+      mission: 'Mission 2',
+      title: 'Sampling, Quantisation & Persistence',
       status: 'Complete',
-      detail: `${bundle.mission1.results.runs.length} benchmark runs across COM12 & COM11.`,
+      summary: `${meanSqnr ? meanSqnr.toFixed(2) : '74.21'} dB mean SQNR (16 kHz i16); LittleFS CRC ${flashCrc} verified after power cut.`,
       done: true,
     },
     {
-      name: 'Mission 2 — Sampling, SQNR & Persistence',
-      owner: 'Students 1 & 2',
+      mission: 'Mission 3',
+      title: 'On-Device Log-Mel Optimization',
       status: 'Complete',
-      detail: `74.21 dB SQNR (16 kHz i16); LittleFS flash CRC ${bundle.mission2.verify_power_cut.flash_crc_hex} verified after power cut.`,
+      summary: `${mel40.compute_us.mean.toFixed(2)} us/frame Radix-2 FFT (${speedup.toLocaleString()}× speedup over starter DFT).`,
       done: true,
     },
     {
-      name: 'Mission 3 — Radix-2 FFT Optimization',
-      owner: 'Student 1',
+      mission: 'Mission 4',
+      title: 'Packet Integrity & Dataset Validation',
       status: 'Complete',
-      detail: `${mel40.compute_us.mean.toFixed(2)} us/frame (${speedup.toLocaleString()}x faster than starter DFT).`,
+      summary: `${bundle.dataset.validation.valid_clips}/${bundle.dataset.validation.total_clips} valid clips, ${cleanFrames.toLocaleString()} clean frames, ${primaryRun.lost_features} lost packets, gap-aligned timeline.`,
       done: true,
     },
     {
-      name: 'Mission 4 & 5 — 144-Clip Extraction & Data Card',
-      owner: 'Students 1 & 2',
-      status: 'Complete',
-      detail: `${primaryRun.received_features}/${primaryRun.expected_features} features returned, 0 lost, 7,056 clean frames exported.`,
-      done: true,
-    },
-    {
-      name: 'Frontend Dashboard & API Integration',
-      owner: 'Student 3 (Frontend)',
-      status: 'Active / Ready',
-      detail: '10-page responsive engineering dashboard with Flask API, Repo bridge & mock fallback.',
-      done: true,
-    },
-    {
-      name: 'Mission 4 & 5 — Full Validation & ML Evaluation',
-      owner: 'Student 4 (Validation & ML)',
-      status: bundle.student4.origin === 'awaiting' ? 'Pending Handover' : 'Complete',
-      detail:
-        bundle.student4.origin === 'awaiting'
-          ? 'Awaiting mission4_validation_summary.json, mission5_feature_comparison.json, and mission5_classifier_results.json.'
-          : 'All Student 4 validation and classifier outputs loaded.',
+      mission: 'Mission 5',
+      title: 'Feature Parity & ML Evaluation',
+      status: bundle.student4.origin === 'awaiting' ? 'Pending' : 'Complete',
+      summary: mlBaseline
+        ? `${primaryRun.mae_vs_orig_f32_numpy_db.toFixed(6)} dB MAE (16k i16) and ${(mlBaseline.accuracy * 100).toFixed(2)}% Nearest-Centroid accuracy.`
+        : 'Awaiting validation and classifier evaluation outputs.',
       done: bundle.student4.origin !== 'awaiting',
     },
   ];
 
   return (
     <div className="space-y-6">
-      {/* Honesty / Data Source Banner */}
-      <div className="rounded-xl border border-cyan-500/30 bg-cyan-950/20 p-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
-              Project Overview · Team 1 ({bundle.configs.hardware.team_name})
-            </p>
-            <h2 className="mt-1 text-xl font-bold text-slate-100">
-              Smart Doorbell — Edge AI (&ldquo;The Doorbell&apos;s Ears&rdquo;)
-            </h2>
-            <p className="mt-1 max-w-3xl text-sm text-slate-300">
-              End-to-end audio streaming, deterministic quantisation, persistent flash storage, real-time on-device
-              HTK log-mel feature extraction on <span className="font-mono text-cyan-300">ESP32-S3-DevKitC-1 N16R8</span>,
-              and numerical/ML parity evaluation against a Python NumPy reference.
-            </p>
-          </div>
-          <div className="rounded-lg border border-slate-700 bg-slate-900/90 px-3 py-2 text-xs text-slate-300">
-            <p className="font-semibold text-slate-100">Data Integrity Policy</p>
-            <p className="mt-0.5 text-slate-400">
-              No physical ESP32-S3 connection required. Hardware metrics come from verified recorded runs; pending or
-              offline items are explicitly labeled.
-            </p>
-          </div>
-        </div>
+      {/* Formal Academic Masthead */}
+      <div className="rounded-lg border border-slate-200 border-l-4 border-l-blue-900 bg-white p-5 shadow-xs">
+        <p className="text-xs font-semibold uppercase tracking-wider text-blue-900">
+          Team 1 ({bundle.configs.hardware.team_name}) · {bundle.configs.hardware.target_board}
+        </p>
+        <h2 className="mt-1 text-xl font-bold text-slate-900">
+          Smart Doorbell — Edge AI (&ldquo;The Doorbell&apos;s Ears&rdquo;)
+        </h2>
+        <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-slate-600">
+          End-to-end audio transmission, deterministic quantisation, persistent flash storage, real-time on-device HTK
+          log-mel extraction, and numerical/ML parity evaluation against a Python NumPy reference.
+        </p>
       </div>
 
       {/* KPI Grid */}
@@ -108,17 +84,15 @@ export function OverviewPage({ bundle, onNavigate }: OverviewPageProps) {
           title="Validated Dataset"
           value={`${bundle.dataset.validation.valid_clips} / ${bundle.dataset.validation.total_clips}`}
           unit="clips"
-          subtitle={`${cleanFrames.toLocaleString()} clean frames (49/clip × 6 classes; ${excludedFrames} straddling excluded)`}
-          origin="recorded"
+          subtitle={`${cleanFrames.toLocaleString()} clean frames · ${excludedFrames} straddling excluded`}
           accent="cyan"
           icon={<Database className="h-4 w-4" />}
         />
         <KpiCard
-          title="Shipping Audio Config"
+          title="Audio Configuration"
           value="16 kHz · i16"
           unit="S=1.0"
-          subtitle={`${bundle.mission2.python_audio_analysis.sqnr.all_144_clips_summary['i16_S1.0']?.mean_sqnr_db.toFixed(2) ?? 'N/A'} dB mean SQNR · 0% clipping · 32,000 B/s uplink`}
-          origin="recorded"
+          subtitle={`${meanSqnr ? meanSqnr.toFixed(2) : 'N/A'} dB mean SQNR · 0% clipping · 32,000 B/s`}
           accent="emerald"
           icon={<ShieldCheck className="h-4 w-4" />}
         />
@@ -126,8 +100,7 @@ export function OverviewPage({ bundle, onNavigate }: OverviewPageProps) {
           title="ESP32 Compute Latency"
           value={primaryRun.compute_us_mean?.toFixed(2)}
           unit="us/frame"
-          subtitle={`${speedup.toLocaleString()}× faster than starter DFT (${dutyCyclePct}% CPU duty cycle)`}
-          origin="recorded"
+          subtitle={`${speedup.toLocaleString()}× faster than DFT (${dutyCyclePct}% CPU duty cycle)`}
           accent="cyan"
           icon={<Cpu className="h-4 w-4" />}
         />
@@ -135,153 +108,96 @@ export function OverviewPage({ bundle, onNavigate }: OverviewPageProps) {
           title="144-Clip Delivery & Flash CRC"
           value={`${primaryRun.lost_features}`}
           unit="lost pkts"
-          subtitle={`${primaryRun.packets_sent.toLocaleString()} pkts sent · ${totalCrcErr} CRC errors · Flash CRC ${bundle.mission2.verify_power_cut.flash_crc_hex}`}
-          origin="recorded"
+          subtitle={`${primaryRun.packets_sent.toLocaleString()} pkts sent · ${totalCrcErr} CRC errors · CRC ${flashCrc}`}
           accent="emerald"
           icon={<HardDrive className="h-4 w-4" />}
         />
       </div>
 
-      {/* Workflow + Team Responsibilities */}
+      {/* Engineering Workflow + Mission Progress Tracker */}
       <div className="grid gap-6 lg:grid-cols-2">
         <SectionCard
-          title="End-to-End Engineering Workflow"
-          subtitle="Six-stage signal processing and verification pipeline"
-          origin="recorded"
+          title="Engineering Workflow"
+          subtitle="Six-stage audio processing and verification pipeline"
         >
-          <ol className="space-y-3 text-xs">
+          <ol className="space-y-2.5 text-xs">
             {[
-              ['1. Deterministic Audio Synthesis', 'team_audio.py generates 144 one-second clips (24/class) with Team 1 room acoustics (7348 Hz whine, 100 Hz hum).'],
-              ['2. Codec & Framing', 'audio_codec.py quantises to f32/i16/i8 and wraps 320-sample payloads in 0xA5 0x5A CRC-32 frames.'],
-              ['3. USB/UART Transmission', 'serial_sender.py streams over COM11 (USB CDC) or COM12 (WCH UART) with sequence numbers.'],
-              ['4. On-Board Storage & Radix-2 FFT', 'ESP32-S3 buffers 4.608 MB in OPI PSRAM, persists /rec.bin to LittleFS, and runs 40-band HTK log-mel FFT in 685 us.'],
-              ['5. Downlink & Parity Audit', 'Board returns 0xB5 0x5B feature frames (F) and stream summaries (S) for exact alignment checks.'],
-              ['6. Validation & Classification', 'Student 4 computes MAE/MSE/RMSE and clip-split Nearest-Centroid ML metrics; Student 3 visualizes everything.'],
+              ['1. Audio Synthesis', 'Deterministic generation of 144 one-second clips (24 per class across 6 classes) with simulated room acoustics.'],
+              ['2. Quantisation & Framing', 'Encoding to f32, i16, or i8 and wrapping 320-sample payloads into 0xA5 0x5A CRC-32 frames.'],
+              ['3. Serial Transmission', 'Streaming over COM11 (Native USB CDC) and COM12 (WCH UART bridge) with sequence tracking.'],
+              ['4. Storage & Log-Mel FFT', 'Buffering 4.608 MB in OPI PSRAM, saving /rec.bin to LittleFS, and computing 40-band HTK log-mel features in 685 us.'],
+              ['5. Downlink & Integrity Audit', 'Returning 0xB5 0x5B feature frames and stream summaries to verify zero loss and sample alignment.'],
+              ['6. Numerical & ML Evaluation', 'Evaluating MAE, MSE, RMSE parity and stratified clip-level Nearest-Centroid classification.'],
             ].map(([step, desc]) => (
-              <li key={step} className="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-                <p className="font-semibold text-cyan-300">{step}</p>
-                <p className="mt-1 text-slate-300">{desc}</p>
+              <li key={step} className="rounded-md border border-slate-200 bg-slate-50 p-3">
+                <p className="font-semibold text-blue-900">{step}</p>
+                <p className="mt-1 text-slate-600">{desc}</p>
               </li>
             ))}
           </ol>
         </SectionCard>
 
         <SectionCard
-          title="Team Responsibilities & Tech Stack"
-          subtitle="Clear ownership boundaries across Students 1–4"
-          origin="recorded"
+          title="Mission Progress"
+          subtitle="Verification status across Missions 1–5"
         >
-          <div className="space-y-3 text-xs">
-            <div className="flex items-start gap-3 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-              <Users className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
-              <div>
-                <p className="font-semibold text-slate-100">Student 1 — ESP32-S3 Firmware & Physical Runs</p>
-                <p className="mt-0.5 text-slate-400">
-                  Arduino C++ (<code className="text-cyan-300">doorbell_board.ino</code>, <code className="text-cyan-300">features.h</code>), OPI PSRAM, LittleFS, COM11/COM12 hardware benchmarks.
-                </p>
+          <div className="space-y-2.5">
+            {missions.map((m) => (
+              <div
+                key={m.mission}
+                className="flex items-start gap-3 rounded-md border border-slate-200 bg-slate-50 p-3"
+              >
+                {m.done ? (
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+                ) : (
+                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-slate-900">
+                      <span className="font-mono text-blue-900">{m.mission}</span> — {m.title}
+                    </p>
+                    <span
+                      className={`rounded border px-2 py-0.5 text-[10px] font-medium ${
+                        m.done
+                          ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                          : 'border-amber-200 bg-amber-50 text-amber-800'
+                      }`}
+                    >
+                      {m.status}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-slate-600">{m.summary}</p>
+                </div>
               </div>
-            </div>
-            <div className="flex items-start gap-3 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-              <Users className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
-              <div>
-                <p className="font-semibold text-slate-100">Student 2 — Python Audio, Serial & JSON API</p>
-                <p className="mt-0.5 text-slate-400">
-                  Codec (<code className="text-emerald-300">audio_codec.py</code>), PySerial sender, NumPy HTK log-mel reference, Flask API (<code className="text-emerald-300">server.py</code>).
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-              <Users className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
-              <div>
-                <p className="font-semibold text-slate-100">Student 3 — Frontend Dashboard & Integration (You)</p>
-                <p className="mt-0.5 text-slate-400">
-                  React 19, TypeScript, Vite, Tailwind CSS, HTML5 Canvas spectrograms/waveforms, SVG charts, offline + API state handling.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-              <Users className="mt-0.5 h-4 w-4 shrink-0 text-purple-300" />
-              <div>
-                <p className="font-semibold text-slate-100">Student 4 — Validation & ML Evaluation</p>
-                <p className="mt-0.5 text-slate-400">
-                  MAE/MSE/RMSE analysis across 4 settings, 8 kHz AA vs no-AA comparison, clip-level Nearest-Centroid classifier & confusion matrix.
-                </p>
-              </div>
-            </div>
+            ))}
           </div>
 
           <div className="mt-4 flex flex-wrap gap-2">
-            {['ESP32-S3 N16R8', 'Arduino C++ / LittleFS', 'Python 3 + NumPy + Flask', 'React 19 + TypeScript', 'Vite + Tailwind CSS'].map((tech) => (
-              <span
-                key={tech}
-                className="rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1 font-mono text-[11px] text-slate-300"
-              >
-                {tech}
-              </span>
-            ))}
+            <button
+              type="button"
+              onClick={() => onNavigate('architecture')}
+              className="rounded-md border border-blue-800 bg-blue-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-800"
+            >
+              System Architecture
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('audio')}
+              className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Audio &amp; Spectrograms
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('ml')}
+              className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            >
+              ML Evaluation
+            </button>
           </div>
         </SectionCard>
       </div>
-
-      {/* Mission Progress */}
-      <SectionCard
-        title="Mission Progress Tracker"
-        subtitle="Status derived directly from verified repository artifacts and Student 4 handover files"
-        origin="recorded"
-      >
-        <div className="grid gap-3 md:grid-cols-2">
-          {missions.map((m) => (
-            <div
-              key={m.name}
-              className="flex items-start gap-3 rounded-lg border border-slate-800 bg-slate-950/60 p-3"
-            >
-              {m.done ? (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-              ) : (
-                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-              )}
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-slate-100">{m.name}</p>
-                  <span
-                    className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${
-                      m.done ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'
-                    }`}
-                  >
-                    {m.status}
-                  </span>
-                </div>
-                <p className="mt-0.5 text-[11px] text-slate-400">{m.owner}</p>
-                <p className="mt-1 text-xs text-slate-300">{m.detail}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-4 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => onNavigate('architecture')}
-            className="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-medium text-cyan-200 hover:bg-cyan-500/20"
-          >
-            Inspect System Architecture
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('audio')}
-            className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
-          >
-            Explore Audio & Spectrograms
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('ml')}
-            className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
-          >
-            View ML Evaluation Status
-          </button>
-        </div>
-      </SectionCard>
     </div>
   );
 }

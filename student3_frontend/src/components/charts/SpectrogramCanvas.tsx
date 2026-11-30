@@ -11,21 +11,21 @@ interface SpectrogramCanvasProps {
 
 function colorForFraction(t: number): [number, number, number] {
   const c = Math.max(0, Math.min(1, t));
-  // Dark slate -> indigo -> cyan -> amber -> bright yellow
+  // Viridis-inspired scientific colormap
   if (c < 0.25) {
     const k = c / 0.25;
-    return [Math.round(12 + k * 28), Math.round(16 + k * 40), Math.round(45 + k * 90)];
+    return [Math.round(68 - k * 14), Math.round(1 + k * 66), Math.round(84 + k * 56)];
   }
   if (c < 0.55) {
     const k = (c - 0.25) / 0.3;
-    return [Math.round(40 - k * 20), Math.round(56 + k * 115), Math.round(135 + k * 50)];
+    return [Math.round(54 - k * 21), Math.round(67 + k * 78), Math.round(140 - k * 2)];
   }
   if (c < 0.8) {
     const k = (c - 0.55) / 0.25;
-    return [Math.round(20 + k * 215), Math.round(171 + k * 10), Math.round(185 - k * 145)];
+    return [Math.round(33 + k * 90), Math.round(145 + k * 56), Math.round(138 - k * 52)];
   }
   const k = (c - 0.8) / 0.2;
-  return [Math.round(235 + k * 20), Math.round(181 + k * 68), Math.round(40 + k * 110)];
+  return [Math.round(123 + k * 130), Math.round(201 + k * 30), Math.round(86 - k * 49)];
 }
 
 export function SpectrogramCanvas({
@@ -72,7 +72,7 @@ export function SpectrogramCanvas({
     if (!ctx) return;
     ctx.scale(dpr, dpr);
 
-    ctx.fillStyle = '#020617';
+    ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, width, height);
 
     const padLeft = 36;
@@ -97,8 +97,7 @@ export function SpectrogramCanvas({
       }
     }
 
-    // Axis ticks
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = '#475569';
     ctx.font = '10px monospace';
     ctx.textAlign = 'right';
     [0, 10, 20, 30, nMels - 1].forEach((band) => {
@@ -139,12 +138,12 @@ export function SpectrogramCanvas({
   return (
     <div className="space-y-1.5">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="font-medium text-slate-200">{title}</span>
-        <span className="font-mono text-[11px] text-slate-400">
+        <span className="font-medium text-slate-800">{title}</span>
+        <span className="font-mono text-[11px] text-slate-500">
           {nFrames} frames × {nMels} mel bands · range [{lo.toFixed(1)}, {hi.toFixed(1)}] {unit}
         </span>
       </div>
-      <div className="overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
+      <div className="overflow-hidden rounded-md border border-slate-200 bg-white">
         <canvas
           ref={canvasRef}
           style={{ height: `${height}px` }}
@@ -153,9 +152,9 @@ export function SpectrogramCanvas({
           onMouseLeave={() => setCellInfo(null)}
         />
       </div>
-      <div className="flex items-center justify-between text-[11px] text-slate-400">
+      <div className="flex items-center justify-between text-[11px] text-slate-500">
         <span>Y: Mel band (0..{Math.max(0, nMels - 1)}) · X: Frame index (0..{Math.max(0, nFrames - 1)})</span>
-        <span className="font-mono text-cyan-300">
+        <span className="font-mono font-medium text-blue-900">
           {cellInfo
             ? `Frame ${cellInfo.frame}, Band ${cellInfo.band}: ${cellInfo.value.toFixed(3)} ${unit}`
             : 'Hover cells to inspect dB value'}

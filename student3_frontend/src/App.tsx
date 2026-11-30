@@ -62,7 +62,7 @@ export function App() {
 
   if (loading && !bundle) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-sm text-slate-300">
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-600">
         Loading Smart Doorbell Edge AI Dashboard...
       </div>
     );
@@ -70,14 +70,14 @@ export function App() {
 
   if (error || !bundle) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 p-6">
-        <div className="max-w-md rounded-xl border border-rose-500/40 bg-rose-950/20 p-6 text-sm text-rose-200">
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
+        <div className="max-w-md rounded-lg border border-rose-300 bg-rose-50 p-6 text-sm text-rose-900">
           <p className="font-semibold">Dashboard Initialization Error</p>
-          <p className="mt-1 text-xs text-rose-300">{error ?? 'Unknown error'}</p>
+          <p className="mt-1 text-xs text-rose-700">{error ?? 'Unknown error'}</p>
           <button
             type="button"
             onClick={() => void fetchAll()}
-            className="mt-4 rounded-lg border border-rose-500/40 bg-rose-500/20 px-3 py-1.5 text-xs font-medium"
+            className="mt-4 rounded-md border border-rose-300 bg-white px-3 py-1.5 text-xs font-medium text-rose-800 hover:bg-rose-100"
           >
             Retry
           </button>
@@ -91,8 +91,6 @@ export function App() {
       activePage={activePage}
       onSelectPage={setActivePage}
       flaskOnline={bundle.backendStatus.flaskOnline}
-      modeLabel={bundle.backendStatus.modeLabel}
-      student4Ready={bundle.student4.origin !== 'awaiting'}
       onRefresh={() => void fetchAll()}
       refreshing={loading}
     >

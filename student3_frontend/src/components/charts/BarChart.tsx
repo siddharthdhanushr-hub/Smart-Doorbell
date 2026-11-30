@@ -37,7 +37,7 @@ export function BarChart({
   const allVals = series.flatMap((s) => s.values.filter((v): v is number => v !== null && Number.isFinite(v)));
   if (allVals.length === 0 || categories.length === 0) {
     return (
-      <div className="flex h-40 items-center justify-center rounded-lg border border-slate-800 bg-slate-950/60 text-xs text-slate-400">
+      <div className="flex h-40 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-xs text-slate-500">
         No measured data available for {yLabel}.
       </div>
     );
@@ -53,16 +53,16 @@ export function BarChart({
 
   return (
     <div className="w-full">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
         <span>
-          Y-axis: <strong className="text-slate-200">{yLabel}</strong>
+          Y-axis: <strong className="text-slate-900">{yLabel}</strong>
           {yUnit ? ` (${yUnit})` : ''}
         </span>
         <div className="flex flex-wrap items-center gap-3">
           {series.map((s) => (
             <span key={s.name} className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: s.color }} />
-              <span className="text-slate-300">{s.name}</span>
+              <span className="h-2.5 w-2.5 rounded-xs" style={{ backgroundColor: s.color }} />
+              <span className="text-slate-700">{s.name}</span>
             </span>
           ))}
         </div>
@@ -73,28 +73,25 @@ export function BarChart({
           viewBox={`0 0 ${width} ${height}`}
           role="img"
           aria-label={`${yLabel} bar chart`}
-          className="h-auto w-full min-w-[460px]"
+          className="h-auto w-full min-w-[460px] rounded border border-slate-100 bg-white"
         >
-          {/* Gridlines & Y-ticks */}
           {Array.from({ length: ticks + 1 }, (_, i) => {
             const frac = i / ticks;
             const y = padTop + plotH * (1 - frac);
             const val = yMax * frac;
             return (
               <g key={i}>
-                <line x1={padLeft} y1={y} x2={width - padRight} y2={y} stroke="#1e293b" strokeDasharray="3 3" />
-                <text x={padLeft - 8} y={y + 4} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="monospace">
+                <line x1={padLeft} y1={y} x2={width - padRight} y2={y} stroke="#e2e8f0" strokeDasharray="3 3" />
+                <text x={padLeft - 8} y={y + 4} textAnchor="end" fill="#475569" fontSize="10" fontFamily="monospace">
                   {val >= 1000 ? `${(val / 1000).toFixed(1)}k` : val >= 10 ? val.toFixed(0) : val.toFixed(2)}
                 </text>
               </g>
             );
           })}
 
-          {/* Axes */}
-          <line x1={padLeft} y1={padTop} x2={padLeft} y2={padTop + plotH} stroke="#475569" />
-          <line x1={padLeft} y1={padTop + plotH} x2={width - padRight} y2={padTop + plotH} stroke="#475569" />
+          <line x1={padLeft} y1={padTop} x2={padLeft} y2={padTop + plotH} stroke="#64748b" />
+          <line x1={padLeft} y1={padTop + plotH} x2={width - padRight} y2={padTop + plotH} stroke="#64748b" />
 
-          {/* Bars */}
           {categories.map((cat, ci) => {
             const gx = padLeft + ci * groupW + (groupW - (series.length * barW + (series.length - 1) * barGap)) / 2;
             return (
@@ -115,9 +112,9 @@ export function BarChart({
                       y={by}
                       width={barW}
                       height={bh}
-                      rx={2}
+                      rx={1.5}
                       fill={s.color}
-                      opacity={hover && !isHovered ? 0.6 : 0.95}
+                      opacity={hover && !isHovered ? 0.55 : 0.92}
                       onMouseEnter={() => setHover({ catIdx: ci, seriesIdx: si })}
                       onMouseLeave={() => setHover(null)}
                       className="cursor-pointer"
@@ -133,7 +130,7 @@ export function BarChart({
                       ? `rotate(-20 ${padLeft + ci * groupW + groupW / 2} ${padTop + plotH + 14})`
                       : undefined
                   }
-                  fill="#cbd5e1"
+                  fill="#334155"
                   fontSize="10"
                 >
                   {cat.length > 22 ? `${cat.slice(0, 20)}…` : cat}
@@ -144,10 +141,10 @@ export function BarChart({
         </svg>
 
         {hover !== null ? (
-          <div className="mt-1 rounded border border-slate-700 bg-slate-950/90 px-2.5 py-1 text-xs text-slate-200">
+          <div className="mt-1.5 rounded border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-800">
             <span className="font-semibold">{categories[hover.catIdx]}</span> ·{' '}
             <span>{series[hover.seriesIdx].name}: </span>
-            <span className="font-mono text-cyan-300">
+            <span className="font-mono font-semibold text-blue-900">
               {series[hover.seriesIdx].values[hover.catIdx] !== null
                 ? `${valueFormatter(series[hover.seriesIdx].values[hover.catIdx] as number)}${yUnit ? ` ${yUnit}` : ''}`
                 : 'N/A'}

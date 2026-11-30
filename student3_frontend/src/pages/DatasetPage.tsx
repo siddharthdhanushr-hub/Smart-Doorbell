@@ -41,7 +41,6 @@ export function DatasetPage({ bundle }: { bundle: DashboardBundle }) {
           value={val.total_clips}
           unit="clips"
           subtitle={`${val.valid_clips}/${val.expected_clips} validated · ${val.invalid_clip_ids.length} invalid`}
-          origin="recorded"
           accent="cyan"
         />
         <KpiCard
@@ -49,7 +48,6 @@ export function DatasetPage({ bundle }: { bundle: DashboardBundle }) {
           value={(s4Dataset?.clean_frames ?? 7056).toLocaleString()}
           unit="frames"
           subtitle={`49 frames/clip × ${val.total_clips} clips (${s4Dataset?.excluded_straddling_frames ?? 143} straddling frames excluded)`}
-          origin="recorded"
           accent="emerald"
         />
         <KpiCard
@@ -57,31 +55,27 @@ export function DatasetPage({ bundle }: { bundle: DashboardBundle }) {
           value={val.duplicate_non_silence_pool_recordings}
           unit="dups"
           subtitle={`Drawn from ${val.speech_pool_total_recordings}-clip speech pool`}
-          origin="recorded"
           accent="emerald"
         />
         <KpiCard
-          title="Team 1 Room Whine / Hum"
+          title="Room Whine / Hum"
           value={`${val.team_room_parameters.whine.toFixed(1)} Hz`}
           subtitle={`Hum: ${val.team_room_parameters.hum} Hz · Noise std: ${val.team_room_parameters.noise.toFixed(5)}`}
-          origin="recorded"
           accent="amber"
         />
       </div>
 
-      {/* Class Distribution + Data Card */}
       <div className="grid gap-6 lg:grid-cols-2">
         <SectionCard
           title="Class Distribution (Clips & Clean Frames)"
           subtitle="Perfectly balanced across 6 classes (24 clips / 1,176 frames per class)"
-          origin="recorded"
         >
           <BarChart
             categories={classes}
             series={[
               {
                 name: 'Clips per Class',
-                color: '#22d3ee',
+                color: '#1d4ed8',
                 values: classes.map((c) => val.class_distribution[c]),
               },
             ]}
@@ -94,26 +88,23 @@ export function DatasetPage({ bundle }: { bundle: DashboardBundle }) {
         <SectionCard
           title="Dataset Data-Card Summary"
           subtitle="From dataset/data_card.md — provenance, leakage prevention & scope"
-          origin="recorded"
         >
-          <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-lg border border-slate-800 bg-slate-950 p-3 font-mono text-[11px] leading-relaxed text-slate-300">
+          <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-md border border-slate-200 bg-slate-50 p-3 font-mono text-[11px] leading-relaxed text-slate-700">
             {bundle.dataset.data_card_md ?? 'data_card.md not found.'}
           </pre>
         </SectionCard>
       </div>
 
-      {/* Searchable Manifest Table */}
       <SectionCard
         title="Dataset Manifest Explorer"
         subtitle={`Showing ${filtered.length} of ${manifest.length} clips`}
-        origin="recorded"
         headerRight={
           <div className="flex flex-wrap items-center gap-2">
             <select
               aria-label="Filter manifest by class"
               value={classFilter}
               onChange={(e) => setClassFilter(e.target.value)}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-slate-100"
+              className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900"
             >
               <option value="ALL">All classes</option>
               {classes.map((c) => (
@@ -128,15 +119,15 @@ export function DatasetPage({ bundle }: { bundle: DashboardBundle }) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search clip ID or voice..."
-              className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-slate-100 placeholder:text-slate-500"
+              className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 placeholder:text-slate-400"
             />
           </div>
         }
       >
         <div className="max-h-80 overflow-auto">
           <table className="w-full text-left text-xs">
-            <thead className="sticky top-0 bg-slate-900">
-              <tr className="border-b border-slate-800 text-slate-400">
+            <thead className="sticky top-0 bg-slate-50">
+              <tr className="border-b border-slate-200 text-slate-600">
                 <th className="py-2 pr-3 font-mono">ID</th>
                 <th className="py-2 pr-3">Label</th>
                 <th className="py-2 pr-3">Pool Word</th>
@@ -146,16 +137,16 @@ export function DatasetPage({ bundle }: { bundle: DashboardBundle }) {
                 <th className="py-2">Valid</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/50">
+            <tbody className="divide-y divide-slate-100">
               {filtered.map((r) => (
-                <tr key={String(r.clip_id)} className="hover:bg-slate-800/30">
-                  <td className="py-1.5 pr-3 font-mono text-cyan-300">#{r.clip_id}</td>
-                  <td className="py-1.5 pr-3 font-medium text-slate-100">{r.label}</td>
-                  <td className="py-1.5 pr-3 font-mono text-slate-300">{r.pool_word}</td>
-                  <td className="py-1.5 pr-3 text-slate-400">{r.pool_voice}</td>
-                  <td className="py-1.5 pr-3 font-mono text-slate-300">{formatNumOrNA(r.peak_abs, 4)}</td>
-                  <td className="py-1.5 pr-3 font-mono text-slate-300">{formatNumOrNA(r.rms, 4)}</td>
-                  <td className="py-1.5 text-emerald-300">{r.valid}</td>
+                <tr key={String(r.clip_id)} className="hover:bg-slate-50">
+                  <td className="py-1.5 pr-3 font-mono font-medium text-blue-900">#{r.clip_id}</td>
+                  <td className="py-1.5 pr-3 font-medium text-slate-900">{r.label}</td>
+                  <td className="py-1.5 pr-3 font-mono text-slate-700">{r.pool_word}</td>
+                  <td className="py-1.5 pr-3 text-slate-600">{r.pool_voice}</td>
+                  <td className="py-1.5 pr-3 font-mono text-slate-700">{formatNumOrNA(r.peak_abs, 4)}</td>
+                  <td className="py-1.5 pr-3 font-mono text-slate-700">{formatNumOrNA(r.rms, 4)}</td>
+                  <td className="py-1.5 font-medium text-emerald-800">{r.valid}</td>
                 </tr>
               ))}
             </tbody>

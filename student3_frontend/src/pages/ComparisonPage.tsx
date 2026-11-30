@@ -20,42 +20,40 @@ export function ComparisonPage({ bundle }: { bundle: DashboardBundle }) {
 
   return (
     <div className="space-y-6">
-      {/* Verified Hardware vs Python Reference Summary (Already in phase5_144clips_all_runs.json) */}
       <SectionCard
-        title="ESP32-S3 vs Laptop Python Reference — Recorded 144-Clip Parity"
-        subtitle="Comparing board output against both quantised NumPy (isolating FFT math error) and original float32 NumPy (total codec + math error)"
-        origin="recorded"
+        title="ESP32-S3 vs Laptop Python Reference — 144-Clip Parity"
+        subtitle="Comparing board output against quantised NumPy (FFT precision error) and original float32 NumPy (total codec + math error)"
       >
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-400">
+                <tr className="border-b border-slate-200 text-slate-600">
                   <th className="py-2 pr-3">Setting Tag</th>
                   <th className="py-2 pr-3 font-mono">MAE vs Quant NumPy</th>
-                  <th className="py-2 pr-3 font-mono">Recorded MAE (Matched f32)</th>
+                  <th className="py-2 pr-3 font-mono">MAE vs Orig f32</th>
                   <th className="py-2 pr-3 font-mono">Max Diff (f32)</th>
-                  <th className="py-2 font-mono">Student 4 MAE / RMSE (AA=True Ref)</th>
+                  <th className="py-2 font-mono">MAE / RMSE</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 font-mono">
+              <tbody className="divide-y divide-slate-100 font-mono">
                 {runs.map((r) => {
                   const s4Row = s4Data?.[r.tag];
                   return (
                     <tr key={r.tag}>
-                      <td className="py-2.5 pr-3 font-sans font-medium text-slate-200">{r.tag}</td>
-                      <td className="py-2.5 pr-3 text-emerald-300">{r.mae_vs_quantised_numpy_db.toFixed(6)} dB</td>
-                      <td className="py-2.5 pr-3 text-cyan-300">
+                      <td className="py-2.5 pr-3 font-sans font-medium text-slate-900">{r.tag}</td>
+                      <td className="py-2.5 pr-3 text-emerald-800">{r.mae_vs_quantised_numpy_db.toFixed(6)} dB</td>
+                      <td className="py-2.5 pr-3 text-blue-900">
                         {r.mae_vs_orig_f32_numpy_db.toFixed(6)} dB
                         {r.tag === '8k_i16_S1.0_noaa' && (
-                          <span className="ml-1 font-sans text-[10px] text-slate-400">(vs 8k No-AA)</span>
+                          <span className="ml-1 font-sans text-[10px] text-slate-500">(vs 8k No-AA)</span>
                         )}
                       </td>
-                      <td className="py-2.5 pr-3 text-amber-300">{r.max_diff_vs_orig_f32_numpy_db.toFixed(4)} dB</td>
-                      <td className="py-2.5 text-slate-300">
+                      <td className="py-2.5 pr-3 text-amber-800">{r.max_diff_vs_orig_f32_numpy_db.toFixed(4)} dB</td>
+                      <td className="py-2.5 text-slate-700">
                         {s4Row
                           ? `${s4Row.mae_db.toFixed(4)} / ${s4Row.rmse_db.toFixed(4)} dB`
-                          : <span className="text-slate-500">N/A (Student 4)</span>}
+                          : <span className="text-slate-400">N/A</span>}
                       </td>
                     </tr>
                   );
@@ -69,12 +67,12 @@ export function ComparisonPage({ bundle }: { bundle: DashboardBundle }) {
             series={[
               {
                 name: 'MAE vs Orig float32 (dB)',
-                color: '#22d3ee',
+                color: '#1d4ed8',
                 values: runs.map((r) => r.mae_vs_orig_f32_numpy_db),
               },
               {
                 name: 'MAE vs Quantised NumPy (dB)',
-                color: '#34d399',
+                color: '#0f766e',
                 values: runs.map((r) => r.mae_vs_quantised_numpy_db),
               },
             ]}
@@ -85,27 +83,26 @@ export function ComparisonPage({ bundle }: { bundle: DashboardBundle }) {
         </div>
       </SectionCard>
 
-      {/* Student 4 Full Comparison Integration (MSE / RMSE / Per-band / Per-class) */}
       <SectionCard
-        title="Full Student 4 Feature Comparison (MSE, RMSE, Per-Band & Per-Class)"
-        subtitle="Consumes student4_validation/outputs/mission5_feature_comparison.json (includes 8 kHz AA vs No-AA reference)"
-        origin={s4Origin}
+        title="Detailed Feature Parity Analysis (MSE, RMSE, Per-Band & Per-Class)"
+        subtitle="Frame-aligned comparison across all four hardware configurations"
+        origin={s4Origin === 'recorded' ? undefined : s4Origin}
         headerRight={
           !s4Real ? (
             <button
               type="button"
               onClick={() => setPreviewMock(!previewMock)}
-              className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-200 hover:bg-amber-500/20"
+              className="rounded-md border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900 hover:bg-amber-100"
             >
-              {previewMock ? 'Hide Mock Preview' : 'Preview Mock Student 4 Data'}
+              {previewMock ? 'Hide Mock Preview' : 'Preview Mock Layout'}
             </button>
           ) : null
         }
       >
         {!s4Data ? (
           <EmptyAwaitingCard
-            title="Awaiting Student 4 Feature Comparison Output"
-            description="Start the Vite dev server (npm run dev) so the /repo/ static bridge serves student4_validation/outputs/mission5_feature_comparison.json (MAE, MSE, RMSE, per-band, per-class, and 8 kHz antialias=True baseline comparisons). Missing metrics are never shown as zero."
+            title="Awaiting Validation Results"
+            description="Detailed MSE, RMSE, per-band (40), and per-class (6) metrics are not yet available. Missing metrics are never shown as zero."
             expectedFiles={['student4_validation/outputs/mission5_feature_comparison.json']}
             actionLabel="Preview Mock Layout"
             onAction={() => setPreviewMock(true)}
@@ -115,7 +112,7 @@ export function ComparisonPage({ bundle }: { bundle: DashboardBundle }) {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-800 text-slate-400">
+                  <tr className="border-b border-slate-200 text-slate-600">
                     <th className="py-2 pr-3">Setting</th>
                     <th className="py-2 pr-3 font-mono">MAE (dB)</th>
                     <th className="py-2 pr-3 font-mono">MSE (dB²)</th>
@@ -124,17 +121,17 @@ export function ComparisonPage({ bundle }: { bundle: DashboardBundle }) {
                     <th className="py-2">Reference Baseline</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60 font-mono">
+                <tbody className="divide-y divide-slate-100 font-mono">
                   {settingKeys.map((k) => {
                     const row = s4Data[k];
                     return (
                       <tr key={k}>
-                        <td className="py-2.5 pr-3 font-sans font-medium text-slate-200">{k}</td>
-                        <td className="py-2.5 pr-3 text-cyan-300">{row.mae_db.toFixed(6)}</td>
-                        <td className="py-2.5 pr-3 text-slate-300">{row.mse_db2.toFixed(6)}</td>
-                        <td className="py-2.5 pr-3 text-emerald-300">{row.rmse_db.toFixed(6)}</td>
-                        <td className="py-2.5 pr-3 text-amber-300">{row.max_abs_db.toFixed(4)}</td>
-                        <td className="py-2.5 font-sans text-[11px] text-slate-400">
+                        <td className="py-2.5 pr-3 font-sans font-medium text-slate-900">{k}</td>
+                        <td className="py-2.5 pr-3 text-blue-900">{row.mae_db.toFixed(6)}</td>
+                        <td className="py-2.5 pr-3 text-slate-700">{row.mse_db2.toFixed(6)}</td>
+                        <td className="py-2.5 pr-3 text-emerald-800">{row.rmse_db.toFixed(6)}</td>
+                        <td className="py-2.5 pr-3 text-amber-800">{row.max_abs_db.toFixed(4)}</td>
+                        <td className="py-2.5 font-sans text-[11px] text-slate-600">
                           {row.reference_baseline ?? 'N/A'}
                         </td>
                       </tr>
@@ -149,7 +146,7 @@ export function ComparisonPage({ bundle }: { bundle: DashboardBundle }) {
                 categories={classLabels}
                 series={settingKeys.map((k, idx) => ({
                   name: k,
-                  color: ['#34d399', '#22d3ee', '#fbbf24', '#f43f5e'][idx % 4],
+                  color: ['#0f766e', '#1d4ed8', '#b45309', '#be123c'][idx % 4],
                   values: classLabels.map((c) => s4Data[k].per_class_mae_db[c] ?? null),
                 }))}
                 yLabel="Per-Class MAE"
@@ -160,7 +157,7 @@ export function ComparisonPage({ bundle }: { bundle: DashboardBundle }) {
               <LineChart
                 series={settingKeys.map((k, idx) => ({
                   name: k,
-                  color: ['#34d399', '#22d3ee', '#fbbf24', '#f43f5e'][idx % 4],
+                  color: ['#0f766e', '#1d4ed8', '#b45309', '#be123c'][idx % 4],
                   points: s4Data[k].per_band_mae_db.map((val, bandIdx) => ({ x: bandIdx, y: val })),
                 }))}
                 xLabel="HTK Mel Band"

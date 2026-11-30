@@ -22,8 +22,8 @@ export function WaveformCanvas({ samples, fs, height = 190 }: WaveformCanvasProp
     if (!ctx) return;
     ctx.scale(dpr, dpr);
 
-    // Background
-    ctx.fillStyle = '#020617';
+    // Clean academic paper background
+    ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, width, height);
 
     const padLeft = 44;
@@ -35,7 +35,7 @@ export function WaveformCanvas({ samples, fs, height = 190 }: WaveformCanvasProp
     const midY = padTop + plotH / 2;
 
     // Gridlines
-    ctx.strokeStyle = '#1e293b';
+    ctx.strokeStyle = '#e2e8f0';
     ctx.lineWidth = 1;
     [-1, -0.5, 0, 0.5, 1].forEach((amp) => {
       const y = midY - amp * (plotH / 2);
@@ -44,21 +44,21 @@ export function WaveformCanvas({ samples, fs, height = 190 }: WaveformCanvasProp
       ctx.lineTo(width - padRight, y);
       ctx.stroke();
 
-      ctx.fillStyle = '#94a3b8';
+      ctx.fillStyle = '#475569';
       ctx.font = '10px monospace';
       ctx.textAlign = 'right';
       ctx.fillText(amp.toFixed(1), padLeft - 6, y + 3);
     });
 
     // Zero axis highlight
-    ctx.strokeStyle = '#334155';
+    ctx.strokeStyle = '#94a3b8';
     ctx.beginPath();
     ctx.moveTo(padLeft, midY);
     ctx.lineTo(width - padRight, midY);
     ctx.stroke();
 
     // Waveform min/max envelope per pixel column
-    ctx.strokeStyle = '#22d3ee';
+    ctx.strokeStyle = '#1d4ed8';
     ctx.lineWidth = 1.2;
     const n = samples.length;
     for (let px = 0; px < plotW; px++) {
@@ -81,7 +81,7 @@ export function WaveformCanvas({ samples, fs, height = 190 }: WaveformCanvasProp
 
     // Time ticks (0..1.0 s)
     const durationS = n / Math.max(1, fs);
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = '#475569';
     ctx.font = '10px monospace';
     ctx.textAlign = 'center';
     [0, 0.25, 0.5, 0.75, 1].forEach((frac) => {
@@ -91,7 +91,7 @@ export function WaveformCanvas({ samples, fs, height = 190 }: WaveformCanvasProp
   }, [samples, fs, height]);
 
   return (
-    <div className="w-full overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
+    <div className="w-full overflow-hidden rounded-md border border-slate-200 bg-white">
       <canvas ref={canvasRef} style={{ height: `${height}px` }} className="block w-full" />
     </div>
   );

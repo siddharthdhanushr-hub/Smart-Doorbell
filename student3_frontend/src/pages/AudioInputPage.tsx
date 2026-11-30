@@ -43,7 +43,6 @@ export function AudioInputPage({
 
   return (
     <div className="space-y-6">
-      {/* Controls */}
       <SectionCard
         title="Audio Clip Selector & Resampling Controls"
         subtitle="Inspect any of the 144 Team 1 clips across 6 command classes"
@@ -51,12 +50,12 @@ export function AudioInputPage({
         originLabel={
           clipDetail?.origin === 'live_api'
             ? 'Live Flask /api/clips'
-            : 'Mock / Simulated Preview (Flask API or speech_pool.npz offline)'
+            : 'Mock / Simulated Preview'
         }
       >
         <div className="grid gap-4 md:grid-cols-4">
           <div>
-            <label htmlFor="audio-class-select" className="mb-1 block text-xs font-medium text-slate-400">Filter by Class</label>
+            <label htmlFor="audio-class-select" className="mb-1 block text-xs font-medium text-slate-700">Filter by Class</label>
             <select
               id="audio-class-select"
               value={selectedRow?.label ?? 'on'}
@@ -64,7 +63,7 @@ export function AudioInputPage({
                 const firstInClass = manifest.find((r) => r.label === e.target.value);
                 if (firstInClass) onChangeClip(Number(firstInClass.clip_id));
               }}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100"
+              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
             >
               {classes.map((c) => (
                 <option key={c} value={c}>
@@ -75,12 +74,12 @@ export function AudioInputPage({
           </div>
 
           <div>
-            <label htmlFor="audio-clip-select" className="mb-1 block text-xs font-medium text-slate-400">Clip ID (0..143)</label>
+            <label htmlFor="audio-clip-select" className="mb-1 block text-xs font-medium text-slate-700">Clip ID (0..143)</label>
             <select
               id="audio-clip-select"
               value={clipId}
               onChange={(e) => onChangeClip(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-slate-100"
+              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900"
             >
               {clipsInSelectedClass.map((r) => (
                 <option key={String(r.clip_id)} value={Number(r.clip_id)}>
@@ -91,12 +90,12 @@ export function AudioInputPage({
           </div>
 
           <div>
-            <label htmlFor="audio-fs-select" className="mb-1 block text-xs font-medium text-slate-400">Sampling Rate (Hz)</label>
+            <label htmlFor="audio-fs-select" className="mb-1 block text-xs font-medium text-slate-700">Sampling Rate (Hz)</label>
             <select
               id="audio-fs-select"
               value={fs}
               onChange={(e) => onChangeFs(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-slate-100"
+              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900"
             >
               {bundle.configs.audio.allowed_fs_hz.map((rate) => (
                 <option key={rate} value={rate}>
@@ -107,15 +106,15 @@ export function AudioInputPage({
           </div>
 
           <div>
-            <span className="mb-1 block text-xs font-medium text-slate-400">Anti-Alias Low-Pass Filter</span>
+            <span className="mb-1 block text-xs font-medium text-slate-700">Anti-Alias Low-Pass Filter</span>
             <button
               type="button"
               aria-pressed={antialias}
               onClick={() => onChangeAntialias(!antialias)}
-              className={`w-full rounded-lg border px-3 py-2 text-xs font-medium ${
+              className={`w-full rounded-md border px-3 py-2 text-xs font-medium ${
                 antialias
-                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200'
-                  : 'border-amber-500/40 bg-amber-500/15 text-amber-200'
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                  : 'border-amber-300 bg-amber-50 text-amber-900'
               }`}
             >
               {antialias ? 'Antialias: ENABLED (255-tap Blackman)' : 'Antialias: DISABLED (Aliasing Active)'}
@@ -124,55 +123,49 @@ export function AudioInputPage({
         </div>
       </SectionCard>
 
-      {/* Metadata KPIs */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
           title="Selected Clip & Label"
           value={`#${clipId} · ${selectedRow?.label ?? 'N/A'}`}
           subtitle={`Voice: ${selectedRow?.pool_voice ?? 'N/A'}`}
-          origin="recorded"
         />
         <KpiCard
           title="Sample Rate & Samples"
           value={fs.toLocaleString()}
           unit="Hz"
           subtitle={`${fs.toLocaleString()} mono samples · ${bundle.configs.audio.clip_duration_s.toFixed(1)} s`}
-          origin="recorded"
         />
         <KpiCard
           title="Peak Amplitude (16k Ref)"
           value={selectedRow ? Number(selectedRow.peak_abs).toFixed(4) : null}
           unit="norm"
           subtitle={`RMS: ${selectedRow ? Number(selectedRow.rms).toFixed(4) : 'N/A'} · Clipped: ${selectedRow?.clipped ?? 'N/A'}`}
-          origin="recorded"
           accent="emerald"
         />
         <KpiCard
-          title="Team 1 Room Noise"
+          title="Room Noise Profile"
           value={`${bundle.dataset.validation.team_room_parameters.whine.toFixed(0)} Hz`}
           unit="whine"
           subtitle={`Hum: ${bundle.dataset.validation.team_room_parameters.hum} Hz · Noise std: ${bundle.dataset.validation.team_room_parameters.noise.toFixed(4)}`}
-          origin="recorded"
           accent="amber"
         />
       </div>
 
-      {/* Waveform */}
       <SectionCard
         title="Time-Domain Audio Waveform"
         subtitle={`Clip #${clipId} (${selectedRow?.label ?? ''}) at ${fs.toLocaleString()} Hz · antialias=${String(antialias)}`}
         origin={clipDetail?.origin ?? 'mock'}
       >
         {clipLoading ? (
-          <div className="flex h-48 items-center justify-center rounded-lg border border-slate-800 bg-slate-950 text-xs text-slate-400">
+          <div className="flex h-48 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-xs text-slate-600">
             Loading waveform for clip #{clipId}...
           </div>
         ) : clipDetail ? (
           <div className="space-y-3">
             <WaveformCanvas samples={clipDetail.waveform} fs={clipDetail.fs} height={220} />
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
               <span>X-axis: Time (0.00 s to 1.00 s) · Y-axis: Normalized amplitude (-1.0 to +1.0)</span>
-              {clipDetail.note ? <span className="text-amber-300">{clipDetail.note}</span> : null}
+              {clipDetail.note ? <span className="text-amber-800">{clipDetail.note}</span> : null}
             </div>
           </div>
         ) : (
