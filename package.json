@@ -1,0 +1,13 @@
+{
+  "name": "smart-doorbell-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Smart Doorbell Edge AI Root Workspace",
+  "scripts": {
+    "dev": "npm --prefix student3_frontend run dev -- --host 0.0.0.0 --port 5173",
+    "build": "npm --prefix student3_frontend run build",
+    "preview": "npm --prefix student3_frontend run preview -- --host 0.0.0.0 --port 5173",
+    "install:all": "npm --prefix student3_frontend install",
+    "start": "python3 student2_python/api/server.py --host 127.0.0.1 --port 5000 & npm --prefix student3_frontend run dev -- --host 0.0.0.0 --port 5173"
+  }
+}
